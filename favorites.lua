@@ -94,7 +94,7 @@ function addon:GetFavoriteTag(itemID)
 		end
 	end
 
-	-- just the configured checker
-	-- check we haven't ended up with a dangling reference
-	return favoriteProviders[provider] and providerChecker[provider] and providerChecker[provider](itemID)
+	-- the provider might have been disabled since it was selected, and they return false for items
+	-- that aren't favorites, but callers expect nil
+	return favoriteProviders[provider] and providerChecker[provider] and providerChecker[provider](itemID) or nil
 end
