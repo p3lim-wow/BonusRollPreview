@@ -1,6 +1,6 @@
 local _, addon = ...
 
-local journalIDs = {
+local PROMPT_JOURNAL_MAP = {
 	-- 5.0 Pandaria
 	[132205] = {322, 691}, -- Sha of Anger
 	[132206] = {322, 725}, -- Salyis' Warband (Galleon)
@@ -167,17 +167,61 @@ local incorrectJournalEntries = {
 function addon:OnLogin()
 	for spellID, data in next, incorrectJournalEntries do
 		if pcall(EJ_SelectInstance, data[1]) then
-			journalIDs[spellID] = {data[1], (select(3, EJ_GetEncounterInfoByIndex(data[2])))}
+			PROMPT_JOURNAL_MAP[spellID] = {data[1], (select(3, EJ_GetEncounterInfoByIndex(data[2])))}
 		end
 	end
 end
 
+local IGNORED_SPELLS = {
+	-- 7.0
+	[232109] = true, -- Return to Karazhan: Nighbane (no EJ entry)
+	[240042] = true, -- Arena 2v2 Weekly Quest
+	[240048] = true, -- Arena 3v3 Weekly Quest
+	[240052] = true, -- Battlegrounds 10v10 Weekly Quest
+}
+
 function addon:GetJournalInfoForSpellConfirmation(spellID)
+	if IGNORED_SPELLS[spellID] then
+		return
+	end
+
 	-- this extends the API to also work for earlier expansions
 	-- it also fixes incorrect data for certain encounters (see above)
-	if journalIDs[spellID] then
-		return unpack(journalIDs[spellID])
+	if PROMPT_JOURNAL_MAP[spellID] then
+		return unpack(PROMPT_JOURNAL_MAP[spellID])
 	end
 
 	return GetJournalInfoForSpellConfirmation(spellID)
+end
+
+local SPECIAL_ITEMS = { -- non-equippable items confirmed available from bonus rolls
+	-- https://twitter.com/olandgren/status/428229005221691392
+	[89783] = true, -- Mount: Son of Galleon's Saddle
+	[94228] = true, -- Mount: Reins of the Cobalt Primordial Direhorn
+	[87771] = true, -- Mount: Reins of the Heavenly Onyx Cloud Serpent
+	[95057] = true, -- Mount: Reins of the Thundering Cobalt Cloud Serpent
+}
+
+function addon:ShouldShowItem(itemID)
+	if SPECIAL_ITEMS[itemID] then
+		return true
+	end
+
+	local favoriteTag = addon.GetFavoriteTag and addon:GetFavoriteTag(itemID)
+	if addon.GetAvailableFavoriteProviders and addon:GetOption('favoritesOnly') then
+		return favoriteTag ~= nil, favoriteTag
+	end
+
+	local _, _, _, _, _, itemClass, itemSubClass = C_Item.GetItemInfoInstant(itemID)
+	if itemClass == Enum.ItemClass.Weapon then
+		return true, favoriteTag
+	elseif itemClass == Enum.ItemClass.Armor then
+		return true, favoriteTag
+	elseif itemClass == Enum.ItemClass.Gem and itemSubClass == Enum.ItemArmorSubclass.Relic then
+		-- azerite
+		return true, favoriteTag
+	elseif itemClass == Enum.ItemClass.Miscellaneous and itemSubClass == Enum.ItemMiscellaneousSubclass.Junk then
+		-- armor tokens
+		return true, favoriteTag
+	end
 end

@@ -3,21 +3,6 @@ local _, addon = ...
 local LOOT_SPEC_CHANGED_MSG = ERR_LOOT_SPEC_CHANGED_S:gsub('%%s', '.+')
 
 local activeBonusRoll
-local ignoredSpells = {
-	-- 7.0
-	[232109] = true, -- Return to Karazhan: Nighbane (no EJ entry)
-	[240042] = true, -- Arena 2v2 Weekly Quest
-	[240048] = true, -- Arena 3v3 Weekly Quest
-	[240052] = true, -- Battlegrounds 10v10 Weekly Quest
-}
-
-local specialItems = { -- non-equippable items confirmed available from bonus rolls
-	-- https://twitter.com/olandgren/status/428229005221691392
-	[89783] = true, -- Mount: Son of Galleon's Saddle
-	[94228] = true, -- Mount: Reins of the Cobalt Primordial Direhorn
-	[87771] = true, -- Mount: Reins of the Heavenly Onyx Cloud Serpent
-	[95057] = true, -- Mount: Reins of the Thundering Cobalt Cloud Serpent
-}
 
 local nop = function() end
 local function resetButton(_, button)
@@ -93,32 +78,30 @@ function BonusRollPreviewMixin:OnEvent(event, ...)
 			return
 		end
 
-		if(not ignoredSpells[spellID]) then -- ignore blacklisted encounters
-			local instanceID, encounterID = addon:GetJournalInfoForSpellConfirmation(spellID)
-			if(encounterID) then
-				local currency = C_CurrencyInfo.GetCurrencyInfo(currencyID)
-				if(currency.quantity >= currencyCost) then
-					self.difficultyID = difficultyID
-					self.encounterID = encounterID
-					self.instanceID = instanceID
-					self.displayItemID = displayItemID and displayItemID ~= 0 and displayItemID or nil
-					self.itemContext = itemContext
-					self.treasureContextLevel = treasureContextLevel and treasureContextLevel > 0 and treasureContextLevel or nil
+		local instanceID, encounterID = addon:GetJournalInfoForSpellConfirmation(spellID)
+		if(encounterID) then
+			local currency = C_CurrencyInfo.GetCurrencyInfo(currencyID)
+			if(currency.quantity >= currencyCost) then
+				self.difficultyID = difficultyID
+				self.encounterID = encounterID
+				self.instanceID = instanceID
+				self.displayItemID = displayItemID and displayItemID ~= 0 and displayItemID or nil
+				self.itemContext = itemContext
+				self.treasureContextLevel = treasureContextLevel and treasureContextLevel > 0 and treasureContextLevel or nil
 
-					activeBonusRoll = true
+				activeBonusRoll = true
 
-					if addon:IsRetail() then
-						self:RegisterEvent('PLAYER_LOOT_SPEC_UPDATED')
-					else
-						self:RegisterEvent('CHAT_MSG_SYSTEM')
-					end
-
-					self:StartEncounter()
-
-					-- show/hide list and handle
-					self:SetShown(addon:GetOption('alwaysShow'))
-					self:UpdatePosition()
+				if addon:IsRetail() then
+					self:RegisterEvent('PLAYER_LOOT_SPEC_UPDATED')
+				else
+					self:RegisterEvent('CHAT_MSG_SYSTEM')
 				end
+
+				self:StartEncounter()
+
+				-- show/hide list and handle
+				self:SetShown(addon:GetOption('alwaysShow'))
+				self:UpdatePosition()
 			end
 		end
 	elseif(event == 'SPELL_CONFIRMATION_TIMEOUT') then
@@ -223,29 +206,6 @@ function BonusRollPreviewMixin:StartEncounter()
 	EJ_SelectEncounter(self.encounterID) -- must be called last, otherwise breaks loot spec logic
 end
 
-local function shouldShowItem(itemID)
-	if specialItems[itemID] then
-		return true
-	end
-
-	local favoriteTag = addon.GetFavoriteTag and addon:GetFavoriteTag(itemID)
-	if addon.GetAvailableFavoriteProviders and addon:GetOption('favoritesOnly') then
-		return favoriteTag ~= nil, favoriteTag
-	end
-
-	local _, _, _, _, _, itemClass, itemSubClass = C_Item.GetItemInfoInstant(itemID)
-	if itemClass == Enum.ItemClass.Weapon then
-		return true, favoriteTag
-	elseif itemClass == Enum.ItemClass.Armor then
-		return true, favoriteTag
-	elseif itemClass == Enum.ItemClass.Gem and itemSubClass == Enum.ItemArmorSubclass.Relic then
-		-- azerite
-		return true, favoriteTag
-	elseif itemClass == Enum.ItemClass.Miscellaneous and itemSubClass == Enum.ItemMiscellaneousSubclass.Junk then
-		-- armor tokens
-		return true, favoriteTag
-	end
-end
 
 function BonusRollPreviewMixin:PrepareButton(index)
 	local button = self.buttons:Acquire()
@@ -269,7 +229,7 @@ function BonusRollPreviewMixin:ProcessItem(button, itemInfo)
 		return
 	end
 
-	local shouldShow, favoriteTag = shouldShowItem(itemInfo.itemID)
+	local shouldShow, favoriteTag = addon:ShouldShowItem(itemInfo.itemID)
 	if not shouldShow then
 		return
 	end
