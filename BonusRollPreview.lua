@@ -325,7 +325,7 @@ function BonusRollPreviewMixin:UpdateItems()
 		end
 	end
 
-	if addon:tsize(self.journalItems) > 0 then
+	if self.journalItems:count() > 0 then
 		if self.displayItemID then
 			local item = Item:CreateFromItemID(self.displayItemID)
 			item:ContinueOnItemLoad(GenerateClosure(self.UpdateItemsFromDisplayItem, self))
