@@ -59,11 +59,14 @@ local function addItem(index, itemInfo)
 		return
 	end
 
-	if favoriteTag then
+	-- favorites are always listed first, but only called out if the user wants to
+	local favoriteText
+	if favoriteTag and BonusRollPreviewDB.favoriteAlert then
 		PlaySound(SOUNDKIT.LFG_REWARDS, 'SFX')
+		favoriteText = favoriteTag
 	end
 
-	addon:AddItem(index, itemInfo, favoriteTag)
+	addon:AddItem(index, itemInfo, not not favoriteTag, favoriteText)
 end
 
 local function stripPunchListName(text)

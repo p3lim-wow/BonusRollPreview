@@ -112,9 +112,7 @@ local function initializeRow(Row, elementData)
 	Row.Name:SetText(itemInfo.name)
 	Row.Slot:SetText(itemInfo.slot)
 	Row.Class:SetText(itemInfo.armorType)
-
-	local showFavorite = addon.GetAvailableFavoriteProviders and BonusRollPreviewDB.favoriteAlert
-	Row.Favorite:SetText(showFavorite and elementData.favoriteTag or '')
+	Row.Favorite:SetText(elementData.favoriteText or '')
 end
 
 local ScrollBox = CreateFrame('Frame', nil, Container, 'WowScrollBoxList')
@@ -173,12 +171,12 @@ function Container:Toggle()
 	self:SetExpanded(not self.isExpanded)
 end
 
-function addon:AddItem(index, itemInfo, favoriteTag)
+function addon:AddItem(index, itemInfo, isFavorite, favoriteText)
 	dataProvider:Insert({
 		index = index,
 		itemInfo = itemInfo,
-		favoriteTag = favoriteTag,
-		isFavorite = not not favoriteTag,
+		isFavorite = isFavorite,
+		favoriteText = favoriteText,
 	})
 end
 
