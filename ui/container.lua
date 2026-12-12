@@ -21,15 +21,27 @@ Container:Hide()
 
 local Handle = addon:CreateHandle(Container)
 
+local function hasItemData(itemInfo)
+	return itemInfo.link and itemInfo.link ~= ''
+end
+
 local rowMixin = {}
 function rowMixin:OnClick()
-	HandleModifiedItemClick(self:GetElementData().itemInfo.link)
+	local itemInfo = self:GetElementData().itemInfo
+	if hasItemData(itemInfo) then
+		HandleModifiedItemClick(itemInfo.link)
+	end
 end
 
 function rowMixin:OnEnter()
+	local itemInfo = self:GetElementData().itemInfo
+	if not hasItemData(itemInfo) then
+		return
+	end
+
 	local tooltip = addon:GetTooltip(self, 'ANCHOR_NONE')
 	ContainerFrameItemButton_CalculateItemTooltipAnchors(self, tooltip)
-	tooltip:SetHyperlink(self:GetElementData().itemInfo.link)
+	tooltip:SetHyperlink(itemInfo.link)
 	tooltip:Show()
 
 	self:RegisterEvent('MODIFIER_STATE_CHANGED')
@@ -108,10 +120,18 @@ local function initializeRow(Row, elementData)
 	end
 
 	local itemInfo = elementData.itemInfo
-	Row.Icon:SetTexture(itemInfo.icon)
-	Row.Name:SetText(itemInfo.name)
-	Row.Slot:SetText(itemInfo.slot)
-	Row.Class:SetText(itemInfo.armorType)
+	if hasItemData(itemInfo) then
+		Row.Icon:SetTexture(itemInfo.icon)
+		Row.Name:SetText(itemInfo.name)
+		Row.Slot:SetText(itemInfo.slot)
+		Row.Class:SetText(itemInfo.armorType)
+	else
+		Row.Icon:SetTexture(QUESTION_MARK_ICON)
+		Row.Name:SetText(RETRIEVING_ITEM_INFO)
+		Row.Slot:SetText('')
+		Row.Class:SetText('')
+	end
+
 	Row.Favorite:SetText(elementData.favoriteText or '')
 end
 
@@ -178,6 +198,24 @@ function addon:AddItem(index, itemInfo, isFavorite, favoriteText)
 		isFavorite = isFavorite,
 		favoriteText = favoriteText,
 	})
+end
+
+function addon:UpdateItem(itemInfo)
+	dataProvider:ForEach(function(elementData)
+		if elementData.itemInfo.itemID == itemInfo.itemID then
+			elementData.itemInfo = itemInfo
+
+			local Row = ScrollBox:FindFrame(elementData)
+			if Row then
+				initializeRow(Row, elementData)
+
+				if Row:IsMouseMotionFocus() then
+					-- show the tooltip we couldn't show before
+					Row:OnEnter()
+				end
+			end
+		end
+	end)
 end
 
 function addon:ResetItems()

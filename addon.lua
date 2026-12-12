@@ -2,10 +2,7 @@ local _, addon = ...
 
 local LOOT_SPEC_CHANGED_MSG = ERR_LOOT_SPEC_CHANGED_S:gsub('%%s', '.+')
 
--- info about the bonus roll prompt we're showing items for, nil when there is none
 local prompt
-
--- items from the encounter journal, keyed by name so we can match them with knockout items
 local journalItems = addon:T()
 
 local function registerSafeEvent(event, callback)
@@ -39,27 +36,11 @@ local function updateItemFilter()
 end
 
 local function addItem(index, itemInfo)
-	if not itemInfo then
-		-- cache is still cold for some reason, this shouldn't happen
-		return
-	end
-
-	if itemInfo.encounterID ~= prompt.encounterID then
-		-- sometimes the API returns all loot for an entire instance, so we'll need to ignore
-		-- items from other encounters
-		return
-	end
-
-	if not itemInfo.link or itemInfo.link == '' then
-		return
-	end
-
 	local shouldShow, favoriteTag = addon:ShouldShowItem(itemInfo.itemID)
 	if not shouldShow then
 		return
 	end
 
-	-- favorites are always listed first, but only called out if the user wants to
 	local favoriteText
 	if favoriteTag and BonusRollPreviewDB.favoriteAlert then
 		PlaySound(SOUNDKIT.LFG_REWARDS, 'SFX')
@@ -75,6 +56,14 @@ local function stripPunchListName(text)
 	return text
 end
 
+local function findJournalItemByName(name)
+	for _, itemInfo in next, journalItems do
+		if itemInfo.name == name then
+			return itemInfo
+		end
+	end
+end
+
 local function updateItemsFromDisplayItem()
 	if not prompt then
 		-- the prompt timed out before the item loaded
@@ -88,7 +77,7 @@ local function updateItemsFromDisplayItem()
 		if line.leftText == PUNCH_LIST_ITEM_CACHE_TOOLTIP then
 			headerFound = true
 		elseif headerFound then
-			table.insert(knockoutItems, journalItems[stripPunchListName(line.leftText)])
+			table.insert(knockoutItems, findJournalItemByName(stripPunchListName(line.leftText)))
 		end
 	end
 
@@ -105,11 +94,11 @@ local function updateItems()
 		local itemInfo = C_EncounterJournal.GetLootInfoByIndex(index)
 		if itemInfo and itemInfo.encounterID == prompt.encounterID then
 			itemInfo.index = index
-			journalItems[itemInfo.name] = itemInfo
+			journalItems:insert(itemInfo)
 		end
 	end
 
-	if journalItems:count() > 0 then
+	if #journalItems > 0 then
 		if prompt.displayItemID then
 			local item = Item:CreateFromItemID(prompt.displayItemID)
 			item:ContinueOnItemLoad(updateItemsFromDisplayItem)
@@ -134,6 +123,28 @@ local function startEncounter()
 	EJ_SelectInstance(prompt.instanceID)
 	EJ_SetDifficulty(prompt.difficultyID) -- this will trigger EJ_DIFFICULTY_UPDATE
 	EJ_SelectEncounter(prompt.encounterID) -- must be called last, otherwise breaks loot spec logic
+end
+
+local function onLootDataReceived(_, itemID)
+	if itemID and not EJ_IsLootListOutOfDate() then
+		for position, itemInfo in next, journalItems do
+			if itemInfo.itemID == itemID then
+				local updatedItemInfo = C_EncounterJournal.GetLootInfoByIndex(itemInfo.index)
+
+				-- the journal could have been changed to show something else in the meantime
+				if updatedItemInfo and updatedItemInfo.itemID == itemID then
+					updatedItemInfo.index = itemInfo.index
+					journalItems[position] = updatedItemInfo
+					addon:UpdateItem(updatedItemInfo)
+				end
+			end
+		end
+	elseif not prompt.hasRestarted then
+		-- the journal's loot list has changed, start over to get the new one, but only once so we
+		-- don't end up in a loop or fight with the user browsing the journal
+		prompt.hasRestarted = true
+		startEncounter()
+	end
 end
 
 local function onLootSpecUpdated()
@@ -193,6 +204,7 @@ function addon:SPELL_CONFIRMATION_PROMPT(spellID, confirmType, _, _, currencyID,
 		addon:RegisterEvent('CHAT_MSG_SYSTEM', onSystemMessage)
 	end
 
+	addon:RegisterEvent('EJ_LOOT_DATA_RECIEVED', onLootDataReceived)
 	startEncounter()
 	addon:SetContainerExpanded(BonusRollPreviewDB.alwaysShow)
 end
@@ -202,6 +214,7 @@ function addon:SPELL_CONFIRMATION_TIMEOUT()
 	unregisterSafeEvent('EJ_DIFFICULTY_UPDATE', onDifficultyUpdate)
 	addon:UnregisterEvent('PLAYER_LOOT_SPEC_UPDATED', onLootSpecUpdated)
 	addon:UnregisterEvent('CHAT_MSG_SYSTEM', onSystemMessage)
+	addon:UnregisterEvent('EJ_LOOT_DATA_RECIEVED', onLootDataReceived)
 
 	prompt = nil
 
