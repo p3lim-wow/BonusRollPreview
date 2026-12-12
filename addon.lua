@@ -2,9 +2,8 @@ local _, addon = ...
 
 local LOOT_SPEC_CHANGED_MSG = ERR_LOOT_SPEC_CHANGED_S:gsub('%%s', '.+')
 
--- info about the latest bonus roll prompt
+-- info about the bonus roll prompt we're showing items for, nil when there is none
 local prompt
-local isPromptActive
 
 -- items from the encounter journal, keyed by name so we can match them with knockout items
 local journalItems = addon:T()
@@ -74,6 +73,11 @@ local function stripPunchListName(text)
 end
 
 local function updateItemsFromDisplayItem()
+	if not prompt then
+		-- the prompt timed out before the item loaded
+		return
+	end
+
 	local knockoutItems = {}
 	local headerFound = false
 	local bonusTooltip = C_TooltipInfo.GetItemByID(prompt.displayItemID, nil, prompt.itemContext, prompt.treasureContextLevel)
@@ -143,9 +147,13 @@ local function onSystemMessage(_, message)
 end
 
 hooksecurefunc('SetLootSpecialization', function(specID)
-	if isPromptActive and specID == 0 then
+	if prompt and specID == 0 then
 		-- lootspec roundtrips to server, sadly PLAYER_LOOT_SPEC_UPDATED broken in 5.5.4
-		C_Timer.After(1, startEncounter)
+		C_Timer.After(1, function()
+			if prompt then
+				startEncounter()
+			end
+		end)
 	end
 end)
 
@@ -175,8 +183,6 @@ function addon:SPELL_CONFIRMATION_PROMPT(spellID, confirmType, _, _, currencyID,
 		treasureContextLevel = treasureContextLevel and treasureContextLevel > 0 and treasureContextLevel or nil,
 	}
 
-	isPromptActive = true
-
 	if addon:IsRetail() then
 		-- this event seems to be broken in MoP Classic
 		addon:RegisterEvent('PLAYER_LOOT_SPEC_UPDATED', onLootSpecUpdated)
@@ -189,10 +195,12 @@ function addon:SPELL_CONFIRMATION_PROMPT(spellID, confirmType, _, _, currencyID,
 end
 
 function addon:SPELL_CONFIRMATION_TIMEOUT()
+	-- the prompt can time out before the journal is ready, give the event back to it
+	unregisterSafeEvent('EJ_DIFFICULTY_UPDATE', onDifficultyUpdate)
 	addon:UnregisterEvent('PLAYER_LOOT_SPEC_UPDATED', onLootSpecUpdated)
 	addon:UnregisterEvent('CHAT_MSG_SYSTEM', onSystemMessage)
 
-	isPromptActive = false
+	prompt = nil
 
 	addon:SetContainerExpanded(false)
 	addon:ResetItems()
