@@ -22,7 +22,6 @@ globals = {
 	-- exposed
 	'BonusRollPreview',
 	'BonusRollPreviewMixin',
-	'BonusRollPreviewHandle',
 
 	-- savedvariables
 	'BonusRollPreviewDB',

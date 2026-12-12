@@ -4,6 +4,64 @@ local LOOT_SPEC_CHANGED_MSG = ERR_LOOT_SPEC_CHANGED_S:gsub('%%s', '.+')
 
 local activeBonusRoll
 
+-- button to toggle the item list, it's hidden until there are items to show
+local Handle = CreateFrame('Button', nil, BonusRollFrame)
+Handle:SetSize(64, 16)
+Handle:Hide()
+Handle:SetScript('OnClick', function()
+	BonusRollPreview:Toggle()
+end)
+
+local HandleBackground = Handle:CreateTexture(nil, 'BACKGROUND')
+HandleBackground:SetAllPoints()
+HandleBackground:SetColorTexture(0, 0, 0, 0.8)
+
+local HandleArrow = Handle:CreateTexture(nil, 'ARTWORK')
+HandleArrow:SetAllPoints()
+HandleArrow:SetTexture([[Interface\RaidFrame\RaidPanel-Toggle]])
+Handle.Arrow = HandleArrow
+
+for name, info in next, {
+	UpperLeft = {
+		size = {24, 20},
+		point = {'TOPLEFT', -4, 4},
+		texCoord = {0, 1, 0, 0.8},
+	},
+	UpperMiddle = {
+		size = {24, 12},
+		point = {'TOP', 0, 4.5},
+	},
+	UpperRight = {
+		size = {24, 20},
+		point = {'TOPRIGHT', 4, 4},
+		texCoord = {0, 1, 0, 0.8},
+	},
+	BottomLeft = {
+		size = {24, 22},
+		point = {'BOTTOMLEFT', -4, -6},
+		texCoord = {0, 1, 0.1, 1},
+	},
+	BottomMiddle = {
+		size = {24, 12},
+		point = {'BOTTOM', 0, -9},
+	},
+	BottomRight = {
+		size = {24, 22},
+		point = {'BOTTOMRIGHT', 4, -6},
+		texCoord = {0, 1, 0.1, 1},
+	},
+} do
+	local Border = Handle:CreateTexture(nil, 'BORDER')
+	Border:SetSize(unpack(info.size))
+	Border:SetPoint(unpack(info.point))
+	Border:SetTexture([[Interface\RaidFrame\RaidPanel-]] .. name)
+	if info.texCoord then
+		Border:SetTexCoord(unpack(info.texCoord))
+	end
+
+	Handle[name] = Border
+end
+
 local function resetButton(_, button)
 	button:Hide()
 	button:ClearAllPoints()
@@ -64,7 +122,7 @@ function BonusRollPreviewMixin:OnEvent(event, ...)
 		-- NOTE: this event seems to be broken in MoP Classic
 		self:StartEncounter()
 	elseif(event == 'SPELL_CONFIRMATION_PROMPT') then
-		BonusRollPreviewHandle:Hide()
+		Handle:Hide()
 
 		local spellID, confirmType, _, _, currencyID, currencyCost, difficultyID, displayItemID, itemContext, treasureContextLevel = ...
 		if(confirmType ~= Enum.ConfirmationPromptUIType.BonusRoll) then
@@ -104,7 +162,7 @@ function BonusRollPreviewMixin:OnEvent(event, ...)
 		activeBonusRoll = nil
 
 		self:Hide()
-		BonusRollPreviewHandle:Hide()
+		Handle:Hide()
 		self.buttons:ReleaseAll()
 	elseif(event == 'PLAYER_ENTERING_WORLD') then
 		-- check for any outstanding bonus rolls
@@ -364,12 +422,11 @@ function BonusRollPreviewMixin:UnregisterSafeEvent(event)
 end
 
 function BonusRollPreviewMixin:UpdateHandlePosition(collapsed)
-	local Handle = BonusRollPreviewHandle
 	Handle:ClearAllPoints()
 
 	local downwards = BonusRollPreviewDB.fillDirection == 'DOWN'
-	if(collapsed) then
-		if(downwards) then
+	if collapsed then
+		if downwards then
 			Handle:SetPoint('TOP', BonusRollFrame, 'BOTTOM', 0, 2)
 			Handle.Arrow:SetTexCoord(0, 0, 1/2, 0, 0, 1, 1/2, 1)
 		else
@@ -377,7 +434,7 @@ function BonusRollPreviewMixin:UpdateHandlePosition(collapsed)
 			Handle.Arrow:SetTexCoord(1/2, 1, 0, 1, 1/2, 0, 0, 0)
 		end
 	else
-		if(downwards) then
+		if downwards then
 			Handle:SetPoint('BOTTOM', self, 0, -14)
 			Handle.Arrow:SetTexCoord(1/2, 1, 1, 1, 1/2, 0, 1, 0)
 		else
@@ -386,11 +443,11 @@ function BonusRollPreviewMixin:UpdateHandlePosition(collapsed)
 		end
 	end
 
-	Handle.TopLeft:SetShown(not downwards)
-	Handle.TopCenter:SetShown(not downwards)
-	Handle.TopRight:SetShown(not downwards)
+	Handle.UpperLeft:SetShown(not downwards)
+	Handle.UpperMiddle:SetShown(not downwards)
+	Handle.UpperRight:SetShown(not downwards)
 	Handle.BottomLeft:SetShown(downwards)
-	Handle.BottomCenter:SetShown(downwards)
+	Handle.BottomMiddle:SetShown(downwards)
 	Handle.BottomRight:SetShown(downwards)
 end
 
@@ -427,7 +484,7 @@ function BonusRollPreviewMixin:UpdateScrolling()
 		ScrollFrame.Slider:Hide()
 	end
 
-	BonusRollPreviewHandle:Show()
+	Handle:Show()
 end
 
 function BonusRollPreviewMixin:Toggle()
