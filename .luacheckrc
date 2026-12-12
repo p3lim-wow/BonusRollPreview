@@ -22,7 +22,6 @@ globals = {
 	-- exposed
 	'BonusRollPreview',
 	'BonusRollPreviewMixin',
-	'BonusRollPreviewAnchor',
 	'BonusRollPreviewHandle',
 
 	-- savedvariables
@@ -42,6 +41,7 @@ read_globals = {
 	'LE_SPELL_CONFIRMATION_PROMPT_TYPE_BONUS_ROLL', -- enum const
 	'QUESTION_MARK_ICON', -- const
 	'SOUNDKIT', -- enum
+	'UIParent',
 
 	-- FrameXML functions
 	'Clamp',
@@ -56,6 +56,7 @@ read_globals = {
 	'SELECT_LOOT_SPECIALIZATION',
 
 	-- namespaces
+	'C_AddOns',
 	'C_CurrencyInfo',
 	'C_EncounterJournal',
 	'C_Item',

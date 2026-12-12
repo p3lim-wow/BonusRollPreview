@@ -61,42 +61,6 @@
 		</Scripts>
 	</Button>
 
-	<Frame name='BonusRollPreviewAnchor' parent='UIParent' clampedToScreen='true' frameStrata='HIGH' movable='true' hidden='true'>
-		<Size x='286' y='76'/>
-		<Layers>
-			<Layer level='BACKGROUND'>
-				<Texture setAllPoints='true'>
-					<Color r='0' g='0.5' b='0' a='0.3'/>
-				</Texture>
-				<FontString inherits='GameFontNormalMed3' justifyH='LEFT' text='MOVE_FRAME'>
-					<Anchors>
-						<Anchor point='CENTER'/>
-					</Anchors>
-				</FontString>
-			</Layer>
-		</Layers>
-		<Scripts>
-			<OnMouseDown>
-				self:StartMoving()
-			</OnMouseDown>
-			<OnMouseUp>
-				self:StopMovingOrSizing()
-				BonusRollPreview:UpdatePosition()
-
-				-- save new position
-				local point, _, relativePoint, x, y = self:GetPoint()
-				BonusRollPreviewDB.anchor[1] = point
-				BonusRollPreviewDB.anchor[3] = relativePoint
-				BonusRollPreviewDB.anchor[4] = x
-				BonusRollPreviewDB.anchor[5] = y
-			</OnMouseUp>
-			<OnHide>
-				-- avoid tooltip stuck on mouse if it hides during movement
-				self:StopMovingOrSizing()
-			</OnHide>
-		</Scripts>
-	</Frame>
-
 	<Frame name='BonusRollPreview' parent='BonusRollFrame' mixin='BonusRollPreviewMixin' frameLevel='3' hidden='true'>
 		<Size x='286' y='0'/>
 		<Frames>

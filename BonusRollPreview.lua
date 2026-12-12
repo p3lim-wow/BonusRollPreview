@@ -41,22 +41,6 @@ function BonusRollPreviewMixin:OnLoad()
 	self:SetBackdropColor(0, 0, 0, 0.8)
 	self:SetFrameLevel(self:GetParent():GetFrameLevel() - 2)
 
-	-- TODO: consider parenting this frame to GroupLootContainer, but I'm afraid of taints
-	BonusRollFrame:ClearAllPoints()
-	BonusRollFrame:SetPoint('CENTER', BonusRollPreviewAnchor)
-
-	-- GroupLootContainer re-anchors BonusRollFrame every time its rolls change, put it back on our
-	-- anchor afterwards instead of replacing its methods, as that would taint the container layout
-	local isAnchoring
-	hooksecurefunc(BonusRollFrame, 'SetPoint', function(frame)
-		if not isAnchoring then
-			isAnchoring = true
-			frame:ClearAllPoints()
-			frame:SetPoint('CENTER', BonusRollPreviewAnchor)
-			isAnchoring = false
-		end
-	end)
-
 	self.buttons = CreateUnsecuredFramePool('Button', self.ScrollFrame.ScrollChild, 'BonusRollPreviewButtonTemplate', resetButton)
 	self.itemButtons = addon:T()
 	self.journalItems = addon:T()
@@ -151,12 +135,6 @@ function BonusRollPreviewMixin:OnEvent(event, ...)
 					self:StartEncounter()
 				end)
 			end
-		end)
-
-		-- update anchor position and frame positions after a delay
-		C_Timer.After(3, function()
-			BonusRollPreviewAnchor:ClearAllPoints()
-			BonusRollPreviewAnchor:SetPoint(unpack(addon:GetOption('anchor')))
 		end)
 	end
 end
@@ -425,11 +403,6 @@ function BonusRollPreviewMixin:UpdatePosition()
 	end
 
 	self:UpdateHandlePosition(not self:IsShown())
-end
-
-function BonusRollPreviewMixin:ToggleLock()
-	local Anchor = BonusRollPreviewAnchor
-	Anchor:SetShown(not Anchor:IsShown())
 end
 
 function BonusRollPreviewMixin:UpdateScrolling()

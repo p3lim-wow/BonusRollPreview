@@ -14,9 +14,13 @@
 
 #@non-debug@
 # libs\Dashi\embed.xml
+# libs\LibEditMode\namespaced.lua
+# libs\LibEditMode\embed.xml
 #@end-non-debug@
 #@debug@
 ..\Dashi\embed.xml
+..\LibEditMode\namespaced.lua
+..\LibEditMode\embed.xml
 #@end-debug@
 
 locale\[TextLocale].lua [AllowLoadTextLocale deDE, esES, esMX, frFR, itIT, koKR, ptBR, ruRU, zhCN, zhTW]

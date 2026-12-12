@@ -3,6 +3,9 @@ package-as: BonusRollPreview
 externals:
   libs/Dashi:
     url: https://github.com/p3lim-wow/Dashi
+  libs/LibEditMode:
+    url: https://github.com/p3lim-wow/LibEditMode
+    tag: latest
 
 manual-changelog:
   filename: CHANGELOG.md
