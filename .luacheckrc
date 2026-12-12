@@ -19,10 +19,6 @@ ignore = {
 }
 
 globals = {
-	-- exposed
-	'BonusRollPreview',
-	'BonusRollPreviewMixin',
-
 	-- savedvariables
 	'BonusRollPreviewDB',
 }
@@ -31,31 +27,35 @@ read_globals = {
 	table = {fields = {'wipe'}},
 
 	-- FrameXML objects
-	'BackdropTemplateMixin',
 	'BonusRollFrame',
+	'DataProviderMixin',
 	'DifficultyUtil',
 	'EncounterJournal',
 	'GenerateClosure',
 	'Item',
 	'LE_SPELL_CONFIRMATION_PROMPT_TYPE_BONUS_ROLL', -- enum const
-	'QUESTION_MARK_ICON', -- const
 	'SOUNDKIT', -- enum
+	'ScrollUtil',
 	'UIParent',
 
 	-- FrameXML functions
-	'Clamp',
+	'ContainerFrameItemButton_CalculateItemTooltipAnchors',
 	'CopyTable',
 	'CountTable',
-	'CreateUnsecuredFramePool',
+	'CreateAnchor',
+	'CreateDataProvider',
+	'CreateScrollBoxListLinearView',
+	'HandleModifiedItemClick',
+	'ShowInspectCursor',
 
 	-- GlobalStrings
 	'ERR_LOOT_SPEC_CHANGED_S',
 	'PUNCH_LIST_ITEM_CACHE_TOOLTIP',
-	'RETRIEVING_ITEM_INFO',
 	'SELECT_LOOT_SPECIALIZATION',
 
 	-- namespaces
 	'C_AddOns',
+	'C_CVar',
 	'C_CurrencyInfo',
 	'C_EncounterJournal',
 	'C_Item',
@@ -82,8 +82,10 @@ read_globals = {
 	'GetNumSpecializations',
 	'GetSpellConfirmationPromptsInfo',
 	'IsInInstance',
+	'IsModifiedClick',
 	'Mixin',
 	'PlaySound',
+	'ResetCursor',
 	'SetLootSpecialization',
 	'UnitClass',
 	'UnitClassBase',

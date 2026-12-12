@@ -189,7 +189,7 @@ function addon:OnLoad()
 			end,
 			set = function(_, value)
 				BonusRollPreviewDB.fillDirection = value
-				BonusRollPreview:UpdatePosition()
+				addon:UpdateContainerPosition()
 			end,
 		},
 		{

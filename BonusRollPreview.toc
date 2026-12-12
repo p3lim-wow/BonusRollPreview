@@ -25,7 +25,7 @@
 
 locale\[TextLocale].lua [AllowLoadTextLocale deDE, esES, esMX, frFR, itIT, koKR, ptBR, ruRU, zhCN, zhTW]
 
-BonusRollPreview.xml
+BonusRollPreview.lua
 
 data.lua
 specbuttons.lua
