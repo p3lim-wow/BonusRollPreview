@@ -31,7 +31,6 @@ read_globals = {
 	'DataProviderMixin',
 	'DifficultyUtil',
 	'EncounterJournal',
-	'GenerateClosure',
 	'Item',
 	'LE_SPELL_CONFIRMATION_PROMPT_TYPE_BONUS_ROLL', -- enum const
 	'SOUNDKIT', -- enum

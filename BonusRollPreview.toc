@@ -25,9 +25,11 @@
 
 locale\[TextLocale].lua [AllowLoadTextLocale deDE, esES, esMX, frFR, itIT, koKR, ptBR, ruRU, zhCN, zhTW]
 
-BonusRollPreview.lua
+ui\handle.lua
+ui\container.lua
+ui\specbuttons.lua
 
+addon.lua
 data.lua
-specbuttons.lua
 favorites.lua [AllowLoadGameType mists]
 settings.lua
