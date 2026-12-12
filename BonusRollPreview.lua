@@ -4,7 +4,6 @@ local LOOT_SPEC_CHANGED_MSG = ERR_LOOT_SPEC_CHANGED_S:gsub('%%s', '.+')
 
 local activeBonusRoll
 
-local nop = function() end
 local function resetButton(_, button)
 	button:Hide()
 	button:ClearAllPoints()
@@ -45,8 +44,18 @@ function BonusRollPreviewMixin:OnLoad()
 	-- TODO: consider parenting this frame to GroupLootContainer, but I'm afraid of taints
 	BonusRollFrame:ClearAllPoints()
 	BonusRollFrame:SetPoint('CENTER', BonusRollPreviewAnchor)
-	BonusRollFrame.ClearAllPoints = nop
-	BonusRollFrame.SetPoint = nop
+
+	-- GroupLootContainer re-anchors BonusRollFrame every time its rolls change, put it back on our
+	-- anchor afterwards instead of replacing its methods, as that would taint the container layout
+	local isAnchoring
+	hooksecurefunc(BonusRollFrame, 'SetPoint', function(frame)
+		if not isAnchoring then
+			isAnchoring = true
+			frame:ClearAllPoints()
+			frame:SetPoint('CENTER', BonusRollPreviewAnchor)
+			isAnchoring = false
+		end
+	end)
 
 	self.buttons = CreateUnsecuredFramePool('Button', self.ScrollFrame.ScrollChild, 'BonusRollPreviewButtonTemplate', resetButton)
 	self.itemButtons = addon:T()
