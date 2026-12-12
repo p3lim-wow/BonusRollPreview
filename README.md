@@ -18,8 +18,7 @@ You can also change your loot specialization right from the window.
 
 So, from now on you don't have to alt-tab to a browser or open the Encounter Journal while on limited time.
 
-To move the BonusRollFrame, open Edit Mode and select it.  
-Type `/brp` to see more options.
+To move the BonusRollFrame or change its options, open Edit Mode and select it.
 
 This addon was made based on an idea posted on [reddit](//reddit.com/r/wow/comments/1b79zj/addon_idea_after_you_killed_a_boss_you_will_see_a/).
 

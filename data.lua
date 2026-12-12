@@ -208,7 +208,7 @@ function addon:ShouldShowItem(itemID)
 	end
 
 	local favoriteTag = addon.GetFavoriteTag and addon:GetFavoriteTag(itemID)
-	if addon.GetAvailableFavoriteProviders and addon:GetOption('favoritesOnly') then
+	if addon.GetAvailableFavoriteProviders and BonusRollPreviewDB.favoritesOnly then
 		return favoriteTag ~= nil, favoriteTag
 	end
 

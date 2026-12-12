@@ -80,7 +80,7 @@ local providerChecker = {
 }
 
 function addon:GetFavoriteTag(itemID)
-	local provider = addon:GetOption('favoriteProvider')
+	local provider = BonusRollPreviewDB.favoriteProvider
 	if not provider then
 		return
 	end

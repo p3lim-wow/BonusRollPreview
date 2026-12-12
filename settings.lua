@@ -8,72 +8,33 @@ local DEFAULT_POSITION = {
 	y = 0,
 }
 
-local settings = addon:T{
-	{
-		key = 'alwaysShow',
-		type = 'toggle',
-		title = L['Auto show'],
-		tooltip = L['Always show the loot list'],
-		default = false
-	},
-	{
-		key = 'fillDirection',
-		type = 'menu',
-		title = L['Direction'],
-		tooltip = L['Direction the loot list should appear'],
-		default = 'UP',
-		options = {
-			{value = 'UP', label = L['Up']},
-			{value = 'DOWN', label = L['Down']},
-		},
-	},
+local DEFAULTS = {
+	alwaysShow = false,
+	fillDirection = 'UP',
+	favoriteProvider = 'ANY',
+	favoriteAlert = true,
+	favoritesOnly = false,
 }
 
+local favoriteProviderOptions = {}
 if addon.GetAvailableFavoriteProviders then
 	local providers = addon:GetAvailableFavoriteProviders()
 	if providers and #providers > 0 then
-		local providerOptions = {
-			{value = 'ANY', label = L['Any']},
-		}
+		table.insert(favoriteProviderOptions, {
+			value = 'ANY',
+			text = L['Any'],
+		})
 
 		for _, name in next, providers do
-			table.insert(providerOptions, {
+			table.insert(favoriteProviderOptions, {
 				value = name,
-				label = name,
+				text = name,
 			})
 		end
-
-		settings:insert({
-			key = 'favoriteProvider',
-			type = 'menu',
-			title = L['Favorites from'],
-			tooltip = L['Select a Favorite Items provider'],
-			default = 'ANY',
-			options = providerOptions,
-		})
-
-		settings:insert({
-			key = 'favoriteAlert',
-			type = 'toggle',
-			title = L['Favorite alert'],
-			tooltip = L['Visual and Audio cue for favorited Items'],
-			default = true,
-			parent = 'favoriteProvider',
-		})
-
-		settings:insert({
-			key = 'favoritesOnly',
-			type = 'toggle',
-			title = L['Only favorites'],
-			tooltip = L['Filter preview to favorited items only'],
-			default = false,
-			parent = 'favoriteProvider',
-		})
 	end
 end
 
-addon:RegisterSettings('BonusRollPreviewDB', settings)
-addon:RegisterSettingsSlash('/bonusrollpreview', '/brp')
+local hasFavoriteProviders = #favoriteProviderOptions > 0
 
 function addon:OnLogin()
 	if addon.GetAvailableFavoriteProviders then
@@ -85,6 +46,17 @@ function addon:OnLogin()
 		end
 	end
 end
+
+-- the settings used to be in the interface options, point users to where they've moved, but don't
+-- open Edit Mode for them as that would taint it
+addon:RegisterSlash('/bonusrollpreview', '/brp', function()
+	if addon:IsRetail() then
+		addon:Print(L['Settings have moved to Edit Mode, type /editmode to open it.'])
+	else
+		-- there's no /editmode command in Classic
+		addon:Print(L['Settings have moved to Edit Mode, open it from the game menu.'])
+	end
+end)
 
 -- stand-in for BonusRollFrame that can be moved around in Edit Mode, it's hidden otherwise
 local Anchor = CreateFrame('Frame', nil, UIParent)
@@ -172,6 +144,12 @@ function addon:OnLoad()
 		BonusRollPreviewDB = {}
 	end
 
+	for key, value in next, DEFAULTS do
+		if BonusRollPreviewDB[key] == nil then
+			BonusRollPreviewDB[key] = value
+		end
+	end
+
 	if not BonusRollPreviewDB.position then
 		BonusRollPreviewDB.position = {}
 	end
@@ -183,4 +161,76 @@ function addon:OnLoad()
 	LEM:RegisterCallback('create', onEditModeCreate)
 	LEM:RegisterCallback('rename', onEditModeRename)
 	LEM:RegisterCallback('delete', onEditModeDelete)
+
+	LEM:AddFrameSettings(Anchor, {
+		{
+			name = L['Auto show'],
+			desc = L['Always show the loot list'],
+			kind = LEM.SettingType.Checkbox,
+			default = DEFAULTS.alwaysShow,
+			get = function()
+				return BonusRollPreviewDB.alwaysShow
+			end,
+			set = function(_, value)
+				BonusRollPreviewDB.alwaysShow = value
+			end,
+		},
+		{
+			name = L['Direction'],
+			desc = L['Direction the loot list should appear'],
+			kind = LEM.SettingType.Dropdown,
+			default = DEFAULTS.fillDirection,
+			values = {
+				{value = 'UP', text = L['Up']},
+				{value = 'DOWN', text = L['Down']},
+			},
+			get = function()
+				return BonusRollPreviewDB.fillDirection
+			end,
+			set = function(_, value)
+				BonusRollPreviewDB.fillDirection = value
+				BonusRollPreview:UpdatePosition()
+			end,
+		},
+		{
+			name = L['Favorites from'],
+			desc = L['Select a Favorite Items provider'],
+			kind = LEM.SettingType.Dropdown,
+			default = DEFAULTS.favoriteProvider,
+			hidden = not hasFavoriteProviders,
+			values = favoriteProviderOptions,
+			get = function()
+				return BonusRollPreviewDB.favoriteProvider
+			end,
+			set = function(_, value)
+				BonusRollPreviewDB.favoriteProvider = value
+			end,
+		},
+		{
+			name = L['Favorite alert'],
+			desc = L['Visual and Audio cue for favorited Items'],
+			kind = LEM.SettingType.Checkbox,
+			default = DEFAULTS.favoriteAlert,
+			hidden = not hasFavoriteProviders,
+			get = function()
+				return BonusRollPreviewDB.favoriteAlert
+			end,
+			set = function(_, value)
+				BonusRollPreviewDB.favoriteAlert = value
+			end,
+		},
+		{
+			name = L['Only favorites'],
+			desc = L['Filter preview to favorited items only'],
+			kind = LEM.SettingType.Checkbox,
+			default = DEFAULTS.favoritesOnly,
+			hidden = not hasFavoriteProviders,
+			get = function()
+				return BonusRollPreviewDB.favoritesOnly
+			end,
+			set = function(_, value)
+				BonusRollPreviewDB.favoritesOnly = value
+			end,
+		},
+	})
 end

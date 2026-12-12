@@ -93,7 +93,7 @@ function BonusRollPreviewMixin:OnEvent(event, ...)
 				self:StartEncounter()
 
 				-- show/hide list and handle
-				self:SetShown(addon:GetOption('alwaysShow'))
+				self:SetShown(BonusRollPreviewDB.alwaysShow)
 				self:UpdatePosition()
 			end
 		end
@@ -238,7 +238,7 @@ function BonusRollPreviewMixin:ProcessItem(button, itemInfo)
 	button.Slot:SetText(itemInfo.slot)
 	button.Class:SetText(itemInfo.armorType)
 
-	local showFavorite = addon.GetAvailableFavoriteProviders and addon:GetOption('favoriteAlert')
+	local showFavorite = addon.GetAvailableFavoriteProviders and BonusRollPreviewDB.favoriteAlert
 	button.Fav:SetText(showFavorite and favoriteTag and favoriteTag or '')
 
 	return true
@@ -367,7 +367,7 @@ function BonusRollPreviewMixin:UpdateHandlePosition(collapsed)
 	local Handle = BonusRollPreviewHandle
 	Handle:ClearAllPoints()
 
-	local downwards = addon:GetOption('fillDirection') == 'DOWN'
+	local downwards = BonusRollPreviewDB.fillDirection == 'DOWN'
 	if(collapsed) then
 		if(downwards) then
 			Handle:SetPoint('TOP', BonusRollFrame, 'BOTTOM', 0, 2)
@@ -396,7 +396,7 @@ end
 
 function BonusRollPreviewMixin:UpdatePosition()
 	self:ClearAllPoints()
-	if(addon:GetOption('fillDirection') == 'DOWN') then
+	if BonusRollPreviewDB.fillDirection == 'DOWN' then
 		self:SetPoint('TOP', self:GetParent(), 'BOTTOM')
 	else
 		self:SetPoint('BOTTOM', self:GetParent(), 'TOP')
