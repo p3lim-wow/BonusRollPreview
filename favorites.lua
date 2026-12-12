@@ -39,7 +39,7 @@ local providerChecker = {
 			if favourites and favourites:IsEnabled() and favourites.IsFavouriteItemID then
 				if favourites:IsFavouriteItemID(itemID) then
 					local icon = favourites:GetIconForActiveItemID(itemID)
-					return '|cff00ff00AL|r' .. (icon and string.format('|T%s:0|t', icon)) or ''
+					return '|cff00ff00AL|r' .. (icon and string.format('|T%s:0|t', icon) or '')
 				end
 			end
 		end
