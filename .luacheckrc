@@ -39,7 +39,6 @@ read_globals = {
 	'BonusRollFrame',
 	'DifficultyUtil',
 	'EncounterJournal',
-	'GameTooltip',
 	'GenerateClosure',
 	'Item',
 	'LE_SPELL_CONFIRMATION_PROMPT_TYPE_BONUS_ROLL', -- enum const
@@ -51,7 +50,6 @@ read_globals = {
 	'CopyTable',
 	'CountTable',
 	'CreateUnsecuredFramePool',
-	'GameTooltip_Hide',
 
 	-- GlobalStrings
 	'ERR_LOOT_SPEC_CHANGED_S',
