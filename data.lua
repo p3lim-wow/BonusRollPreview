@@ -217,8 +217,8 @@ function addon:ShouldShowItem(itemID)
 		return true, favoriteTag
 	elseif itemClass == Enum.ItemClass.Armor then
 		return true, favoriteTag
-	elseif itemClass == Enum.ItemClass.Gem and itemSubClass == Enum.ItemArmorSubclass.Relic then
-		-- azerite
+	elseif itemClass == Enum.ItemClass.Gem and itemSubClass == Enum.ItemGemSubclass.Artifactrelic then
+		-- artifact relics
 		return true, favoriteTag
 	elseif itemClass == Enum.ItemClass.Miscellaneous and itemSubClass == Enum.ItemMiscellaneousSubclass.Junk then
 		-- armor tokens
