@@ -180,11 +180,9 @@ function BonusRollPreviewMixin:OnEvent(event, ...)
 			end
 		end
 	elseif(event == 'PLAYER_LOGIN') then
-		if BonusRollFrame then
-			BonusRollFrame:SetScript('OnShow', function()
-				BonusRollPreview:UpdatePosition()
-			end)
-		end
+		BonusRollFrame:HookScript('OnShow', function()
+			BonusRollPreview:UpdatePosition()
+		end)
 
 		hooksecurefunc('SetLootSpecialization',function(specID)
 			if activeBonusRoll and specID == 0 then
