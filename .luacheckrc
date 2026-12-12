@@ -62,6 +62,7 @@ read_globals = {
 	-- namespaces
 	'C_CurrencyInfo',
 	'C_EncounterJournal',
+	'C_Item',
 	'C_Map',
 	'C_SpecializationInfo',
 	'C_Timer',
@@ -80,7 +81,6 @@ read_globals = {
 	'EJ_SetDifficulty',
 	'EJ_SetLootFilter',
 	'GetInstanceInfo',
-	'GetItemInfoInstant',
 	'GetJournalInfoForSpellConfirmation',
 	'GetLootSpecialization',
 	'GetNumSpecializations',
