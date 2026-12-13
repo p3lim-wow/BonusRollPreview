@@ -1,11 +1,11 @@
-local _, addon = ...
+local addonName, addon = ...
 
 local CONTAINER_INSET = 6
 local ROW_HEIGHT = 38
 local ROW_SPACING = 2
 local MAX_VISIBLE_ROWS = 8
 
-local Container = CreateFrame('Frame', nil, BonusRollFrame, 'BackdropTemplate')
+local Container = CreateFrame('Frame', addonName, BonusRollFrame, 'BackdropTemplate')
 Container:SetWidth(BonusRollFrame:GetWidth())
 Container:SetFrameLevel(BonusRollFrame:GetFrameLevel() - 2)
 Container:SetBackdrop({
@@ -135,9 +135,9 @@ local function initializeRow(Row, elementData)
 	Row.Favorite:SetText(elementData.favoriteText or '')
 end
 
-local ScrollBox = CreateFrame('Frame', nil, Container, 'WowScrollBoxList')
+local ScrollBox = CreateFrame('Frame', '$parentScrollBox', Container, 'WowScrollBoxList')
 
-local ScrollBar = CreateFrame('EventFrame', nil, Container, 'MinimalScrollBar')
+local ScrollBar = CreateFrame('EventFrame', '$parentScrollBar', Container, 'MinimalScrollBar')
 ScrollBar:SetPoint('TOPRIGHT', -CONTAINER_INSET - 2, -CONTAINER_INSET - 4)
 ScrollBar:SetPoint('BOTTOMRIGHT', -CONTAINER_INSET - 2, CONTAINER_INSET + 4)
 

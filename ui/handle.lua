@@ -1,4 +1,4 @@
-local _, addon = ...
+local addonName, addon = ...
 
 local HANDLE_BORDERS = {
 	UpperLeft = {
@@ -69,23 +69,23 @@ function handleMixin:UpdatePosition()
 end
 
 function addon:CreateHandle(Container)
-	local Handle = Mixin(CreateFrame('Button', nil, BonusRollFrame), handleMixin)
+	local Handle = Mixin(CreateFrame('Button', addonName .. 'Handle', BonusRollFrame), handleMixin)
 	Handle:SetSize(64, 16)
 	Handle:SetScript('OnClick', Handle.OnClick)
 	Handle:Hide()
 	Handle.Container = Container
 
-	local Background = Handle:CreateTexture(nil, 'BACKGROUND')
+	local Background = Handle:CreateTexture('$parentBackground', 'BACKGROUND')
 	Background:SetAllPoints()
 	Background:SetColorTexture(0, 0, 0, 0.8)
 
-	local Arrow = Handle:CreateTexture(nil, 'ARTWORK')
+	local Arrow = Handle:CreateTexture('$parentArrow', 'ARTWORK')
 	Arrow:SetAllPoints()
 	Arrow:SetTexture([[Interface\RaidFrame\RaidPanel-Toggle]])
 	Handle.Arrow = Arrow
 
 	for name, info in next, HANDLE_BORDERS do
-		local Border = Handle:CreateTexture(nil, 'BORDER')
+		local Border = Handle:CreateTexture('$parent' .. name, 'BORDER')
 		Border:SetSize(unpack(info.size))
 		Border:SetPoint(unpack(info.point))
 		Border:SetTexture([[Interface\RaidFrame\RaidPanel-]] .. name)

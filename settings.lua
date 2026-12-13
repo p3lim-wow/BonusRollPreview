@@ -59,12 +59,12 @@ addon:RegisterSlash('/bonusrollpreview', '/brp', function()
 end)
 
 -- stand-in for BonusRollFrame that can be moved around in Edit Mode, it's hidden otherwise
-local Anchor = CreateFrame('Frame', nil, UIParent)
+local Anchor = CreateFrame('Frame', addonName .. 'Anchor', UIParent)
 Anchor:SetSize(BonusRollFrame:GetSize())
 Anchor:SetClampedToScreen(true)
 Anchor:Hide()
 
-local Background = Anchor:CreateTexture(nil, 'BACKGROUND')
+local Background = Anchor:CreateTexture('$parentBackground', 'BACKGROUND')
 Background:SetAllPoints()
 Background:SetTexture(BonusRollFrame.Background:GetTexture())
 Background:SetTexCoord(BonusRollFrame.Background:GetTexCoord())

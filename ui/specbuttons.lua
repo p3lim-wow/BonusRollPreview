@@ -10,7 +10,7 @@ Buttons:SetScript('OnHide', function()
 	BonusRollFrame.SpecIcon:SetDesaturated(false)
 end)
 
-local Zone = CreateFrame('Frame', nil, BonusRollFrame)
+local Zone = CreateFrame('Frame', addonName .. 'SpecZone', BonusRollFrame)
 Zone:SetAllPoints(BonusRollFrame.SpecIcon)
 Zone.tooltip = SELECT_LOOT_SPECIALIZATION
 
