@@ -1,3 +1,17 @@
+### Changes in 120107.55-Release:
+
+- Changed: Update Interface versions
+- Changed: Settings and position moved to Edit Mode
+- Changed: Items now show up while they're loading
+- Changed: Large parts of the addon have been rewritten
+- Fixed: Knockout items missing or showing up twice
+- Fixed: World boss loot not showing in classic
+- Fixed: Favorite alert sound playing when disabled
+- Fixed: Only favorites showing all items for some favorite providers
+- Fixed: Errors with AtlasLoot favorites
+- Fixed: Encounter Journal being changed when switching zones
+- Fixed: Errors using removed API in retail
+
 ### Changes in 120000.54-Release:
 
 - Changed: Update Interface versions
