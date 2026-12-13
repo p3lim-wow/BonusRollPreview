@@ -33,7 +33,6 @@ read_globals = {
 	'DifficultyUtil',
 	'EncounterJournal',
 	'Item',
-	'LE_SPELL_CONFIRMATION_PROMPT_TYPE_BONUS_ROLL', -- enum const
 	'SOUNDKIT', -- enum
 	'ScrollUtil',
 	'UIParent',
@@ -41,7 +40,6 @@ read_globals = {
 	-- FrameXML functions
 	'ContainerFrameItemButton_CalculateItemTooltipAnchors',
 	'CopyTable',
-	'CountTable',
 	'CreateAnchor',
 	'CreateDataProvider',
 	'CreateScrollBoxListLinearView',
