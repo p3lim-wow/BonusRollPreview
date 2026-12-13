@@ -58,35 +58,78 @@ end
 
 local function findJournalItemByName(name)
 	for _, itemInfo in next, journalItems do
-		if itemInfo.name == name then
+		if C_Item.GetItemNameByID(itemInfo.itemID) == name then
 			return itemInfo
 		end
 	end
 end
 
-local function updateItemsFromDisplayItem()
-	if not prompt then
-		-- the prompt timed out before the item loaded
+local displayItemLoader
+local displayItemDataInstanceID
+local updateItemsFromDisplayItem
+
+local function onTooltipDataUpdate(_, dataInstanceID)
+	if dataInstanceID == displayItemDataInstanceID then
+		updateItemsFromDisplayItem()
+	end
+end
+
+local function cancelDisplayItemUpdate()
+	if displayItemLoader then
+		displayItemLoader:Cancel()
+		displayItemLoader = nil
+	end
+
+	displayItemDataInstanceID = nil
+	addon:UnregisterEvent('TOOLTIP_DATA_UPDATE', onTooltipDataUpdate)
+end
+
+function updateItemsFromDisplayItem()
+	local tooltipData = C_TooltipInfo.GetItemByID(prompt.displayItemID, nil, prompt.itemContext, prompt.treasureContextLevel)
+	if not tooltipData then
 		return
 	end
 
 	local knockoutItems = {}
 	local headerFound = false
-	local bonusTooltip = C_TooltipInfo.GetItemByID(prompt.displayItemID, nil, prompt.itemContext, prompt.treasureContextLevel)
-	for _, line in next, bonusTooltip.lines do
+	for _, line in next, tooltipData.lines do
 		if line.leftText == PUNCH_LIST_ITEM_CACHE_TOOLTIP then
 			headerFound = true
 		elseif headerFound then
-			table.insert(knockoutItems, findJournalItemByName(stripPunchListName(line.leftText)))
+			local itemInfo = findJournalItemByName(stripPunchListName(line.leftText))
+			if itemInfo then
+				table.insert(knockoutItems, itemInfo)
+			end
 		end
 	end
+
+	if not headerFound then
+		-- the tooltip is incomplete, wait for the server to fill it in
+		displayItemDataInstanceID = tooltipData.dataInstanceID
+		addon:RegisterEvent('TOOLTIP_DATA_UPDATE', onTooltipDataUpdate)
+		return
+	end
+
+	cancelDisplayItemUpdate()
 
 	for index, itemInfo in next, knockoutItems do
 		addItem(index, itemInfo)
 	end
 end
 
+local function loadDisplayItem()
+	displayItemLoader = ContinuableContainer:Create()
+	displayItemLoader:AddContinuable(Item:CreateFromItemID(prompt.displayItemID))
+
+	for _, itemInfo in next, journalItems do
+		displayItemLoader:AddContinuable(Item:CreateFromItemID(itemInfo.itemID))
+	end
+
+	displayItemLoader:ContinueOnLoad(updateItemsFromDisplayItem)
+end
+
 local function updateItems()
+	cancelDisplayItemUpdate()
 	addon:ResetItems()
 	journalItems:wipe()
 
@@ -100,9 +143,7 @@ local function updateItems()
 
 	if #journalItems > 0 then
 		if prompt.displayItemID then
-			local item = Item:CreateFromItemID(prompt.displayItemID)
-			item:ContinueOnItemLoad(updateItemsFromDisplayItem)
-			C_Timer.After(0.5, updateItemsFromDisplayItem) -- TODO: deal with cache better than this
+			loadDisplayItem()
 		else
 			for _, itemInfo in next, journalItems do
 				addItem(itemInfo.index, itemInfo)
@@ -215,6 +256,7 @@ function addon:SPELL_CONFIRMATION_TIMEOUT()
 	addon:UnregisterEvent('PLAYER_LOOT_SPEC_UPDATED', onLootSpecUpdated)
 	addon:UnregisterEvent('CHAT_MSG_SYSTEM', onSystemMessage)
 	addon:UnregisterEvent('EJ_LOOT_DATA_RECIEVED', onLootDataReceived)
+	cancelDisplayItemUpdate()
 
 	prompt = nil
 

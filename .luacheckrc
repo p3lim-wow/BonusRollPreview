@@ -28,6 +28,7 @@ read_globals = {
 
 	-- FrameXML objects
 	'BonusRollFrame',
+	'ContinuableContainer',
 	'DataProviderMixin',
 	'DifficultyUtil',
 	'EncounterJournal',
