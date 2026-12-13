@@ -219,7 +219,7 @@ function addon:SPELL_CONFIRMATION_PROMPT(spellID, confirmType, _, _, currencyID,
 
 	addon:ResetItems()
 
-	local instanceID, encounterID = addon:GetJournalInfoForSpellConfirmation(spellID)
+	local instanceID, encounterID, journalDifficultyID = addon:GetJournalInfoForSpellConfirmation(spellID)
 	if not encounterID then
 		return
 	end
@@ -232,7 +232,7 @@ function addon:SPELL_CONFIRMATION_PROMPT(spellID, confirmType, _, _, currencyID,
 	prompt = {
 		instanceID = instanceID,
 		encounterID = encounterID,
-		difficultyID = difficultyID,
+		difficultyID = journalDifficultyID or difficultyID,
 		displayItemID = displayItemID ~= 0 and displayItemID or nil,
 		itemContext = itemContext,
 		treasureContextLevel = treasureContextLevel and treasureContextLevel > 0 and treasureContextLevel or nil,

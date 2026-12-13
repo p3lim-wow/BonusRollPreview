@@ -2,12 +2,13 @@ local _, addon = ...
 
 local PROMPT_JOURNAL_MAP = {
 	-- 5.0 Pandaria
-	[132205] = {322, 691}, -- Sha of Anger
-	[132206] = {322, 725}, -- Salyis' Warband (Galleon)
-	[136381] = {322, 814}, -- Nalak, The Storm God
-	[137554] = {322, 826}, -- Oondasta
-	[148317] = {322, 857}, -- Celestials (also encounterIDs 858, 859 and 860)
-	[148316] = {322, 861}, -- Ordos, Fire-God of the Yaungol
+	-- world bosses are not in an instance, so the prompt has no usable difficulty
+	[132205] = {322, 691, DifficultyUtil.ID.Raid10Normal}, -- Sha of Anger
+	[132206] = {322, 725, DifficultyUtil.ID.Raid10Normal}, -- Salyis' Warband (Galleon)
+	[136381] = {322, 814, DifficultyUtil.ID.Raid10Normal}, -- Nalak, The Storm God
+	[137554] = {322, 826, DifficultyUtil.ID.Raid10Normal}, -- Oondasta
+	[148317] = {322, 857, DifficultyUtil.ID.Raid10Normal}, -- Celestials (also encounterIDs 858, 859 and 860)
+	[148316] = {322, 861, DifficultyUtil.ID.Raid10Normal}, -- Ordos, Fire-God of the Yaungol
 
 	-- 5.0 Mogu'Shan Vaults
 	[125144] = {317, 679}, -- The Stone Guard
@@ -191,7 +192,8 @@ function addon:GetJournalInfoForSpellConfirmation(spellID)
 		return unpack(PROMPT_JOURNAL_MAP[spellID])
 	end
 
-	return GetJournalInfoForSpellConfirmation(spellID)
+	local instanceID, encounterID = GetJournalInfoForSpellConfirmation(spellID)
+	return instanceID, encounterID
 end
 
 local SPECIAL_ITEMS = { -- non-equippable items confirmed available from bonus rolls
