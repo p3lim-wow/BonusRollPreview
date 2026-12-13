@@ -61,7 +61,6 @@ read_globals = {
 	'C_CurrencyInfo',
 	'C_EncounterJournal',
 	'C_Item',
-	'C_Map',
 	'C_SpecializationInfo',
 	'C_Timer',
 	'C_TooltipInfo',
@@ -69,9 +68,7 @@ read_globals = {
 
 	-- API
 	'CreateFrame',
-	'EJ_GetEncounterInfo',
 	'EJ_GetEncounterInfoByIndex',
-	'EJ_GetInstanceForMap',
 	'EJ_GetNumLoot',
 	'EJ_IsLootListOutOfDate',
 	'EJ_SelectEncounter',
@@ -89,7 +86,6 @@ read_globals = {
 	'PlaySound',
 	'ResetCursor',
 	'SetLootSpecialization',
-	'UnitClass',
 	'UnitClassBase',
 	'hooksecurefunc',
 
