@@ -246,3 +246,5 @@ ScrollBox:SetDataProvider(dataProvider)
 BonusRollFrame:HookScript('OnShow', function()
 	Container:UpdatePosition()
 end)
+
+addon:GetTooltip() -- create it early so other addons can skin it
