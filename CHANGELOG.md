@@ -1,3 +1,7 @@
+### Changes in 120107.56-Release:
+
+- Fixed: Errors with old savedvariables
+
 ### Changes in 120107.55-Release:
 
 - Changed: Update Interface versions
