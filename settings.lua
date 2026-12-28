@@ -150,7 +150,7 @@ function addon:OnLoad()
 		end
 	end
 
-	if not BonusRollPreviewDB.position then
+	if type(BonusRollPreviewDB.position) ~= 'table' then
 		BonusRollPreviewDB.position = {}
 	end
 
